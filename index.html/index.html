@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест-драйв | Малина Гарден</title>
+    <style>
+        :root {
+            --viva-magenta: #BB2649; 
+            --bg-emerald: #05231a;  
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, Roboto, sans-serif;
+            background-color: var(--bg-emerald);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.5px, transparent 1.5px);
+            background-size: 30px 30px;
+            color: var(--white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .brand-line {
+            color: var(--viva-magenta);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 25px;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 480px) {
+            .brand-line {
+                font-size: 15px;
+                white-space: normal;
+            }
+        }
+
+        .green-gradient-text {
+            background: linear-gradient(135deg, #a3e635 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .description-text {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-main {
+            background-color: var(--viva-magenta);
+            color: var(--white);
+            border: none;
+            padding: 16px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(187, 38, 73, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn-main:hover {
+            background-color: #a11f3e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(187, 38, 73, 0.5);
+        }
+
+        .btn-main:active {
+            transform: translateY(0);
+        }
+
+        .question-number {
+            color: var(--viva-magenta);
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+        }
+
+        .question-title {
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            padding: 16px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+            line-height: 1.4;
+            transition: all 0.25s ease;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .option-btn.selected {
+            background: rgba(187, 38, 73, 0.15);
+            border-color: var(--viva-magenta);
+            box-shadow: inset 0 0 10px rgba(187, 38, 73, 0.2);
+        }
+
+        .option-btn.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        
+        .option-btn.disabled.selected {
+            opacity: 1;
+        }
+
+        .comment-container {
+            margin-top: 25px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--viva-magenta);
+            padding: 20px;
+            border-radius: 0 16px 16px 0;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .comment-author {
+            color: var(--viva-magenta);
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .comment-text {
+            color: var(--white);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .loader-container {
+            padding: 40px 0;
+        }
+
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid var(--viva-magenta);
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            animation: spin 1s linear infinite;
+        }
+
+        .loader-text {
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .counter-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--viva-magenta);
+            margin-top: 15px;
+        }
+
+        .result-title {
+            color: var(--viva-magenta);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #a3e635;
+        }
+
+        .final-text-1 {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .final-text-2 {
+            font-size: 16px;
+            line-height: 1.6;
+            font-weight: 500;
+            margin-bottom: 30px;
+            text-align: left;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .links-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-link {
+            display: block;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid var(--viva-magenta);
+            padding: 16px 36px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(187, 38, 73, 0.1);
+            border-color: #a11f3e;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-card" id="welcome-screen">
+        <div class="brand-line">Малина Гарден - студия ландшафтного дизайна</div>
+        <div class="green-gradient-text">Готовы ли вы создать сад своими руками ?</div>
+        <div class="subtitle">Планируете благоустроить свой участок?</div>
+        <div class="description-text">Кажется все просто: постелить рулонный газон, воткнуть туи вдоль забора, проложить дорожки…</div>
+        <div class="description-text" style="font-weight: 600;">Но современный ландшафт - это скрытая инженерия.</div>
+        <div class="description-text">Ответьте на 5 вопросов и вы узнаете готовы ли вы пройти этот путь самостоятельно или есть риск слить бюджет?</div>
+        <button class="btn-main" onclick="startQuiz()">НАЧАТЬ ТЕСТ-ДРАЙВ</button>
+    </div>
+
+    <div class="quiz-card hidden" id="quiz-screen">
+        <div class="question-number" id="q-number">Вопрос 1/5</div>
+        <div class="question-title" id="q-title">Текст вопроса</div>
+        
+        <div class="options-container" id="options-space">
+        </div>
+
+        <div id="comment-space" class="hidden">
+        </div>
+
+        <button class="btn-main hidden" id="next-btn" onclick="goToNextQuestion()">СЛЕДУЮЩИЙ ВОПРОС</button>
+    </div>
+
+    <div class="quiz-card hidden" id="loading-screen">
+        <div class="loader-container">
+            <div class="spinner"></div>
+            <div class="loader-text">Анализируем ответы...</div>
+            <div class="counter-display" id="percent-counter">0%</div>
+        </div>
+    </div>
+
+    <div class="quiz-card hidden" id="final-screen">
+        <div class="result-title">Ваш результат</div>
+        <div class="final-score" id="user-score-text">Риск ошибок: 0%</div>
+        <div class="final-text-1">Риск ошибок высок. Самостоятельный ландшафтный дизайн часто приводит к убыткам: растения не приживаются, пространство используется нерационально.</div>
+        <div class="final-text-2">Хватит гадать и рисковать бюджетом! Спланируйте свой идеальный участок без лишних трат и ошибок - запишитесь на консультацию прямо сейчас.</div>
+        
+        <div class="links-container">
+            <a href="https://t.me/Gorbunova_Nadezhda" target="_blank" class="btn-link">
+                <button class="btn-main" style="margin-top: 0;">Записаться на консультацию</button>
+            </a>
+            <a href="https://t.me/malina_ld" target="_blank" class="btn-link">
+                <button class="btn-secondary">Подписаться на наш телеграм канал</button>
+            </a>
+        </div>
+    </div>
+
+<script>
+    const quizData = [
+        {
+            q: "Знаете ли вы тип почвы, уровень грунтовых вод и как отвести воду после ливней?",
+            options: [
+                { text: "Да, есть геология и план водоотвода", weight: 10 },
+                { text: "Примерно понимаю, где лужи - прокопаю дренаж", weight: 20 },
+                { text: "Вода сама впитается, земля визуально ровная", weight: 30 }
+            ],
+            comment: "Ошибки водоотведения ведут к вымоканию газона и подтоплению фундамента. Стоимость исправления многократно превышает стоимость грамотного проектирования."
+        },
+        {
+            q: "Что важнее всего при проектировании автополива на участке?",
+            options: [
+                { text: "Купить мощный насос, чтобы напор был сильнее", weight: 25 },
+                { text: "Разложить дождеватели красиво, чтобы покрыли весь газон", weight: 25 },
+                { text: "Рассчитать расход воды, давление в каждой линии и зоны покрытия с учетом типа растений и рельефа", weight: 5 },
+                { text: "Установить таймер и забыть про полив", weight: 20 }
+            ],
+            comment: "Без профессионального гидравлического расчета полив будет неравномерным. Это приводит к пересыханию одних зон и переувлажнению других, что вызывает гибель растений."
+        },
+        {
+            q: "Как планируете подбирать растения для участка?",
+            options: [
+                { text: "Учту инсоляцию, кислотность и их размер через 10 лет", weight: 5 },
+                { text: "Куплю в питомнике то, что красиво цветет сейчас", weight: 25 },
+                { text: "Посажу то, что посоветовали соседи / интернет", weight: 20 }
+            ],
+            comment: "Покупка растений без учета экологии участка приводит к их гибели. Это потребует ежегодной перепосадки и дополнительных финансовых затрат."
+        },
+        {
+            q: "Ландшафтные работы требуют серьёзных физических усилий: выравнивание почвы, подсыпка, перемещение материалов. Кто это сделает?",
+            options: [
+                { text: "Готов провести строительный сезон в сапогах", weight: 20 },
+                { text: "Найму разнорабочих и буду сам ими командовать", weight: 25 },
+                { text: "Хочу делегировать профессионалам и отдыхать", weight: 5 }
+            ],
+            comment: "Строительство сада требует много времени. Самостоятельное руководство рабочими без квалификации ведет к нарушению сроков и ошибкам, требующим переделки."
+        },
+        {
+            q: "Ваша главная цель на участке?",
+            options: [
+                { text: "Сэкономить максимум денег на всём", weight: 30 },
+                { text: "Получить красивую картинку как можно быстрее", weight: 25 },
+                { text: "Статусное пространство без переделок и стресса", weight: 5 }
+            ],
+            comment: "Современный ландшафт требует грамотных инженерных сетей. Экономия на скрытых работах приводит к дефектам поверхности, которые придется устранять."
+        }
+    ];
+
+    let currentQuestionIdx = 0;
+    let accumulatedRiskScore = 0;
+
+    function startQuiz() {
+        document.getElementById('welcome-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const currentData = quizData[currentQuestionIdx];
+        
+        document.getElementById('q-number').textContent = `Вопрос ${currentQuestionIdx + 1}/5`;
+        document.getElementById('q-title').textContent = currentData.q;
+        
+        const optionsSpace = document.getElementById('options-space');
+        optionsSpace.innerHTML = '';
+        
+        currentData.options.forEach((option, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = option.text;
+            btn.onclick = () => selectOption(btn, option.weight);
+            optionsSpace.appendChild(btn);
+        });
+
+        document.getElementById('comment-space').classList.add('hidden');
+        document.getElementById('next-btn').classList.add('hidden');
+    }
+
+    function selectOption(selectedBtn, weight) {
+        accumulatedRiskScore += weight;
+
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(btn => {
+            btn.classList.add('disabled');
+            if(btn === selectedBtn) {
+                btn.classList.add('selected');
+            }
+        });
+
+        const commentSpace = document.getElementById('comment-space');
+        commentSpace.innerHTML = `
+            <div class="comment-container">
+                <div class="comment-author">НАДЕЖДА КОММЕНТИРУЕТ:</div>
+                <div class="comment-text">${quizData[currentQuestionIdx].comment}</div>
+            </div>
+        `;
+        commentSpace.classList.remove('hidden');
+
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function goToNextQuestion() {
+        currentQuestionIdx++;
+        if (currentQuestionIdx < quizData.length) {
+            showQuestion();
+        } else {
+            calculateAndShowResults();
+        }
+    }
+
+    function calculateAndShowResults() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('loading-screen').classList.remove('hidden');
+
+        const targetPercent = Math.min(Math.max(accumulatedRiskScore, 65), 96); 
+        
+        let currentPercent = 0;
+        const counterDisplay = document.getElementById('percent-counter');
+        
+        const interval = setInterval(() => {
+            currentPercent += 2;
+            if (currentPercent >= targetPercent) {
+                currentPercent = targetPercent;
+                clearInterval(interval);
+                
+                setTimeout(() => {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    document.getElementById('user-score-text').textContent = `Ваш уровень риска: ${targetPercent}%`;
+                    document.getElementById('final-screen').classList.remove('hidden');
+                }, 600);
+            }
+            counterDisplay.textContent = currentPercent + '%';
+        }, 35);
+    }
+</script>
+
+</body>
+</html>
